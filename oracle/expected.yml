@@ -1,0 +1,141 @@
+job_initial	:sleeping
+job_initial_pred	true
+job_not_running	false
+job_state_consts	[:sleeping, :running, :done]
+job_run	true
+job_run_bang	true
+job_run_without_validation	true
+job_state_after_run	:running
+job_chain	:done
+job_fail_from_running	:failed
+job_restart	:sleeping
+job_run_twice_raises	raise:AASM::InvalidTransition
+job_run_twice_msg	Event 'run' cannot transition from 'running'.
+job_run_twice_no_failures	[]
+job_may_run	true
+job_may_run_after	false
+job_may_run_to_state	true
+job_may_finish	false
+job_states	[:sleeping, :running, :done, :failed]
+job_states_class	[:sleeping, :running, :done, :failed]
+job_states_for_select	[["Sleeping", "sleeping"], ["Running", "running"], ["FINISHED", "done"], ["Failed", "failed"]]
+job_initial_class	:sleeping
+job_attribute_name	:aasm_state
+job_events_class	[:run, :finish, :fail, :restart]
+job_events_instance	[:run, :fail]
+job_human_state	Sleeping
+job_human_state_display	FINISHED
+job_human_event_name	raise:NameError
+job_from_states	[:sleeping, :running]
+job_from_states_transition	[:done, :failed]
+job_current_event_silent	:run
+job_current_event_bang	:run!
+job_event_to_s	run
+job_event_eq	[true, false]
+job_state_eq	[true, false]
+job_display_name	FINISHED
+job_unknown_state_object	raise:AASM::UndefinedState
+order_bang_log	["bae", "eb", "sbe_a", "se_a", "aat", "ta", "sbe_b", "sen_b", "ebs", "ts", "es", "sae_a", "sae_b", "ea", "aae", "een", "enoae"]
+order_silent_log	["bae", "eb", "sbe_a", "se_a", "aat", "ta", "sbe_b", "sen_b", "sae_a", "sae_b", "ea", "aae", "een", "enoae"]
+order_bang_state	:beta
+guard_takes_busy	:busy
+guard_takes_cool	:cool
+guard_may	[true, true]
+guard_fail_both	raise:AASM::InvalidTransition
+guard_fail_both_msg	Event 'engage' cannot transition from 'idle'. Failed callback(s): [:switch_on?, :switch_off?].
+guard_failures_attr	[:switch_on?, :switch_off?]
+guard_err_attrs	[:engage, :idle]
+guard_array_blocked	raise:AASM::InvalidTransition
+guard_array_failures	[:first?]
+unless_allowed	true
+unless_blocked	raise:AASM::InvalidTransition
+unless_blocked_failures	[]
+event_guard_allowed	:b
+event_guard_blocked	raise:AASM::InvalidTransition
+event_guard_may	[true, false]
+if_guard_blocked	raise:AASM::InvalidTransition
+arg_guard_b	:b
+arg_guard_c	:c
+arg_guard_may	[true, true]
+multi_to_default	:b
+multi_to_pick_c	:c
+multi_to_pick_b	:b
+multi_to_invalid_arg	:b
+any_from_b	:a
+any_may	true
+whiny_false_silent	false
+whiny_false_bang	false
+whiny_false_state_unchanged	:a
+whiny_false_may	false
+whiny_false_current_event	:go
+inst_states_permitted	[:busy]
+inst_states_not_permitted	[]
+inst_events_permitted	[:engage]
+inst_events_not_permitted	[]
+inst_events_reject	[:fail]
+inst_events_from_state	[:restart]
+inst_permitted_transitions	[{event: :engage, state: :busy}]
+inst_fire	:running
+inst_fire_bang	true
+inst_fire_string	:running
+inst_fire_with_to_state	:c
+inst_fire_unknown	raise:AASM::UndefinedEvent
+inst_fire_unknown_msg	Event :nope doesn't exist
+inst_fire_bang_unknown_msg	Event :nope! doesn't exist
+inst_may_fire_event	[true, false]
+inst_fire_unknown_event_method	raise:AASM::UndefinedEvent
+multi_left_initial	:one
+multi_right_initial	:alpha
+multi_left_fire	:two
+multi_promote_direct	:beta
+multi_left_attribute	:left
+multi_right_attribute	:right
+multi_class_states	[:one, :two]
+multi_class_events	[:promote]
+multi_unknown_machine	raise:AASM::UnknownStateMachineError
+multi_unknown_machine_msg	There is no state machine with the name 'middle' defined in DoubleMachine!
+multi_left_events_permitted	[:increment]
+multi_machines_isolated	[:two, :alpha]
+column_default_machine	:status
+column_named_machine	:delayed
+column_run	:b
+inherit_initial	:base1
+inherit_fire	:base2
+inherit_extra	:extra
+inherit_parent_states	[:base1, :base2]
+inherit_child_states	[:base1, :base2, :extra]
+inherit_parent_extra_raises	raise:NoMethodError
+inherit_grandchild	:extra
+inherit_grandchild_states	[:base1, :base2, :extra]
+initial_proc_first	:first
+initial_proc_second	:second
+initial_proc_switch	:second
+initial_dsl_state	:second
+hook_fired	[[:fired, :go, :a, :b]]
+hook_fired_then_failed	[[:fired, :go, :a, :b], [:failed, :go, :b]]
+error_swallow	[false, ["err1:boom-after"]]
+error_swallow_state	:a
+error_falsy_still_swallows	false
+error_reraise	raise:RuntimeError
+error_reraise_msg	boom-after
+error_global	[false, ["eoae:boom-after"]]
+opt_bang_log	["eb", "ta", "ebs", "ts", "es", "ea"]
+opt_silent_log	["eb", "ta", "ea"]
+ns_state_pred	true
+ns_event_method	true
+ns_event_bang	true
+ns_may	true
+ns_const	:pending
+ns_class_states	[:pending, :shipped]
+ns_human_state	Pending
+ns_states_for_select	[["Pending", "pending"], ["Shipped", "shipped"]]
+ns_events_permitted	[:ship]
+true_ns_state	true
+true_ns_event	true
+true_ns_const	:parked
+override_replaced	true
+override_run	false
+empty_event_may	false
+empty_event_raises	raise:AASM::InvalidTransition
+empty_event_msg	Event 'noop' cannot transition from 'a'.
+on_transition_legacy	true

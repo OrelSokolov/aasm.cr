@@ -1,0 +1,14 @@
+name: aasm_cr
+version: 0.1.0
+crystal: ">= 1.21.0"
+description: |
+  Порт aasm 6.0.0 (github.com/aasm/aasm) на Crystal — 1:1 API.
+  Стейт-машины для plain-объектов: состояния, события, переходы,
+  guard'ы, полный набор колбэков (до/после/success/error/ensure,
+  state-enter/exit), несколько машин на класс, наследование,
+  namespace'ы, whiny-режимы. Поведение сверено с оригиналом
+  оракул-сьютом из 141 кейса (сняты с настоящего гема).
+
+authors:
+  - oleg
+license: MIT
