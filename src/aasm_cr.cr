@@ -252,6 +252,11 @@ macro finished
         {% seen << m.name.stringify %}
         {% call_str = nil %}
         {% ok = !m.name.stringify.includes?("@") %}
+        {% if ok && m.block_arg.stringify != "" %}
+          # methods that REQUIRE a block (e.g. AR `with_lock(&block)`)
+          # cannot be dispatched blockless — excluded like splats
+          {% ok = false %}
+        {% end %}
         {% if ok %}
           {% if m.splat_index %}
             # splat callbacks are not dispatchable (Crystal cannot splat
@@ -295,6 +300,11 @@ macro finished
           {% seen << m.name.stringify %}
           {% call_str = nil %}
           {% ok = !m.name.stringify.includes?("@") %}
+          {% if ok && m.block_arg.stringify != "" %}
+            # methods that REQUIRE a block (e.g. AR `with_lock(&block)`)
+            # cannot be dispatched blockless — excluded like splats
+            {% ok = false %}
+          {% end %}
           {% if ok %}
             {% if m.splat_index %}
               # splat callbacks are not dispatchable (Crystal has no

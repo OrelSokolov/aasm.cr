@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  # A library shard ships no binaries — the source itself is the
+  # artifact. The gate is the full 151-example suite (plus a native
+  # build of the example) on all three desktop OSes; aasm_cr has no
+  # external dependencies, so nothing to install or start. On success
+  # a GitHub Release with generated notes is published.
+  spec:
+    name: Spec gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Not macos-latest (= macos-26 arm64): GitHub's hosted arm64
+        # Macs are over capacity — jobs sit in the queue and are
+        # cancelled after ~15 min with "not acquired by Runner"; the
+        # Intel pool is separate (see ci.yml).
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+      - run: shards install
+      - run: crystal spec
+      - name: Build & run example
+        shell: bash
+        run: |
+          mkdir -p build
+          crystal build examples/basic.cr -o build/basic
+          ./build/basic
+
+  release:
+    name: GitHub Release
+    needs: spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true

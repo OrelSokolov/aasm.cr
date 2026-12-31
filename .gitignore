@@ -1,4 +1,5 @@
 /lib/
 /.shards/
 /tmp/
+/build/
 *.dwarf

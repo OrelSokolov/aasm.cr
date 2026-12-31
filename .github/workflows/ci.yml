@@ -43,7 +43,32 @@ jobs:
             crystal build --no-codegen --target "${{ matrix.target }}" "$spec"
           done
 
-  # Full spec suite natively on the three desktop OSes (141 examples,
+  # Real native builds (full codegen + link, not just the type-check
+  # above): the example builds into a binary and RUNS on Linux, macOS
+  # and Windows — proves the toolchain end to end on every desktop OS.
+  build:
+    name: Build & run example on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Not macos-latest (= macos-26 arm64): GitHub's hosted arm64 Macs
+        # are over capacity — see the note in the spec matrix below.
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+      - run: shards install
+      - name: Build example binary
+        run: |
+          mkdir -p build
+          crystal build examples/basic.cr -o build/basic
+      - name: Run example binary
+        shell: bash
+        run: ./build/basic
+
+  # Full spec suite natively on the three desktop OSes (151 examples,
   # the oracle replay). Pure Crystal with no external dependencies:
   # nothing to install or start on any runner.
   spec:

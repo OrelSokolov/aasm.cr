@@ -1,4 +1,4 @@
-# aasm.cr [![CI](https://github.com/OrelSokolov/aasm.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/aasm.cr/actions/workflows/ci.yml)
+# aasm.cr [![CI](https://github.com/OrelSokolov/aasm.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/aasm.cr/actions/workflows/ci.yml) [![Release](https://github.com/OrelSokolov/aasm.cr/actions/workflows/release.yml/badge.svg)](https://github.com/OrelSokolov/aasm.cr/actions/workflows/release.yml)
 
 A 1:1 Crystal port of [aasm/aasm](https://github.com/aasm/aasm)
 **6.0.0** — state machines for plain Ruby objects, now for plain
