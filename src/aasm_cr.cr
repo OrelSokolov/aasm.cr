@@ -85,6 +85,11 @@ module AASM
   #   aasm :status, namespace: :st do ... end
   #   aasm whiny_transitions: false do ... end
   macro aasm(*args, **opts, &block)
+    {% if block.is_a?(Nop) %}
+      {{ raise "'aasm' is the DSL declaration macro in this port (aasm do ... end). " \
+               "For the class-level runtime accessor (Ruby's Klass.aasm(name)) use Klass.aasm_base(name) — " \
+               "the plain name is reserved for declarations (see README: deviations)." }}
+    {% end %}
     {% mname = "default".id %}
     {% if args[0].is_a?(SymbolLiteral) || args[0].is_a?(StringLiteral) %}
       {% mname = args[0].id %}

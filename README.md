@@ -143,7 +143,8 @@ GrandOrder.new.step!
   `AASM::CallbackObject` (`call(record, args)`); the gem passes the
   class and instantiates it per invocation.
 - `Klass.aasm(name)` → `Klass.aasm_base(name)`; instance `obj.aasm`
-  keeps the name.
+  keeps the name. Calling `Klass.aasm(...)` raises a compile-time error
+  pointing to `aasm_base`.
 - `raise "str"` in Crystal raises `Exception`, not `RuntimeError` —
   raise `RuntimeError.new(...)` explicitly when the distinction
   matters.
