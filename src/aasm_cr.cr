@@ -252,6 +252,16 @@ macro finished
         {% seen << m.name.stringify %}
         {% call_str = nil %}
         {% ok = !m.name.stringify.includes?("@") %}
+        {% if ok && (m.block_arg.stringify != "" || m.body.stringify.includes?("yield")) %}
+          # methods that REQUIRE a block (e.g. AR `with_lock(&block)`)
+          # cannot be dispatched blockless — excluded like splats.
+          # block_arg is exposed by TypeNode#methods only for var-style
+          # defs (body calls block.call) or restricted args; yield-style
+          # defs drop it — caught by the body-text scan. Over-filtering
+          # (body merely mentioning "yield") costs name-dispatch only;
+          # a miss breaks the whole build (see PLAN.md).
+          {% ok = false %}
+        {% end %}
         {% if ok %}
           {% if m.splat_index %}
             # splat callbacks are not dispatchable (Crystal cannot splat
@@ -295,6 +305,11 @@ macro finished
           {% seen << m.name.stringify %}
           {% call_str = nil %}
           {% ok = !m.name.stringify.includes?("@") %}
+          {% if ok && (m.block_arg.stringify != "" || m.body.stringify.includes?("yield")) %}
+            # block-requiring methods — excluded like splats (see the
+            # own-methods loop above and PLAN.md for the detection)
+            {% ok = false %}
+          {% end %}
           {% if ok %}
             {% if m.splat_index %}
               # splat callbacks are not dispatchable (Crystal has no
