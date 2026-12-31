@@ -7,12 +7,14 @@ module AASM
       getter default_display_name : String
       getter event_guards : Array(Cb)
       getter event_unless : Array(Cb)
+      getter binding_event : Symbol?
 
       @callbacks : Hash(Symbol, Cb)
 
       def initialize(@name : Symbol, @state_machine : StateMachine,
                      guards : Array(Cb) = [] of Cb, unless_ : Array(Cb) = [] of Cb,
-                     callbacks : Hash(Symbol, Cb) = {} of Symbol => Cb)
+                     callbacks : Hash(Symbol, Cb) = {} of Symbol => Cb,
+                     @binding_event : Symbol? = nil)
         @transitions = [] of Transition
         @event_guards = guards
         @event_unless = unless_

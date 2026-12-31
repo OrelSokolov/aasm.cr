@@ -7,7 +7,7 @@ runtime-зависимость гема, нужна только оракулу;
 
 ## Статус
 
-**Готово, зелёное**: 141 пример (`crystal spec`):
+**Готово, зелёное**: 151 пример (`crystal spec`):
 - `spec/oracle_spec.cr` — 141 кейс, снятый с настоящего гема
   (`ruby oracle/cases.rb > oracle/expected.yml`), воспроизводится
   побайтно: состояния/события/переходы, guard'ы (symbol/proc/array,
@@ -26,7 +26,13 @@ runtime-зависимость гема, нужна только оракулу;
   String, ошибки (InvalidTransition с failures в сообщении,
   UndefinedEvent, UndefinedState, UnknownStateMachineError,
   NoMethodError), on_transition (legacy), override сгенерированных
-  предикатов.
+  предикатов, binding_event (связанное событие срабатывает сразу после
+  перехода, bang-форма при bang-родителе), no_direct_assignment
+  (генерация защищённого writer'а колонки, NoDirectAssignmentError),
+  timestamps (глобальный after_all_transitions-колбэк выставляет
+  `#{state}_at`; свойства `state_at` генерируются макросом — в Ruby их
+  объявляет пользователь через attr_accessor, при отсутствии гем молча
+  пропускает).
 
 ## Архитектура
 
@@ -88,6 +94,12 @@ runtime-зависимость гема, нужна только оракулу;
 - Нет throw/catch(:halt_aasm_chain), нет `initialize_dup` (сброс
   состояния при dup), нет String to-state аргументов (`fire("run")`
   работает, `run("running")` нет).
+- `aasm with_klass: X` — compile-time ошибка: DSL-методы в порту —
+  фиксированные class-методы, подменить их классом нельзя. Прочие
+  aasm-опции (create_scopes, whiny_persistence, use_transactions, ...)
+  принимаются в конфиг для совместимости и инертны на
+  plain-persistence — ровно те поля, которые и гем использует только в
+  ORM-слоях.
 - ORM-слои persistence (ActiveRecord/Mongoid/Dynamoid/Sequel/Redis),
   I18n-локализация, minitest/rspec-матчеры, Rails-генераторы — вне
   скопа. `human_event_name` поднимает NameError — ровно как гем без

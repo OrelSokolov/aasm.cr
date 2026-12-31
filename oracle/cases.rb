@@ -976,3 +976,94 @@ case_run("on_transition_legacy") do
   l.go
   l.ot_called
 end
+
+# --- binding_event ------------------------------------------------------------
+
+class Bound
+  include AASM
+  aasm do
+    state :a, initial: true
+    state :b
+    state :c
+    event :first, binding_event: :second do
+      transitions from: :a, to: :b
+    end
+    event :second do
+      transitions from: :b, to: :c
+    end
+  end
+end
+
+case_run("binding_bang_state") do
+  b = Bound.new
+  b.first!
+  b.aasm.current_state
+end
+case_run("binding_silent_state") do
+  b = Bound.new
+  b.first
+  b.aasm.current_state
+end
+case_run("binding_may_first") { Bound.new.may_first? }
+case_run("binding_second_after_first") do
+  b = Bound.new
+  b.first!
+  b.may_second?
+end
+
+# --- no_direct_assignment --------------------------------------------------------
+
+class NoAssign
+  include AASM
+  aasm no_direct_assignment: true do
+    state :a, initial: true
+    state :b
+    event :go do
+      transitions from: :a, to: :b
+    end
+  end
+end
+
+case_run("noassign_raises") { NoAssign.new.aasm_state = :b }
+case_run("noassign_msg") do
+  begin
+    NoAssign.new.aasm_state = :b
+  rescue AASM::NoDirectAssignmentError => e
+    e.message
+  end
+end
+case_run("noassign_event_still_works") do
+  n = NoAssign.new
+  n.go
+  n.aasm.current_state
+end
+
+# --- timestamps --------------------------------------------------------------------
+
+class Ts
+  include AASM
+  attr_accessor :sleeping_at, :running_at
+  aasm timestamps: true do
+    state :sleeping, initial: true
+    state :running
+    event :run do
+      transitions from: :sleeping, to: :running
+    end
+  end
+end
+
+case_run("ts_running_set") do
+  t = Ts.new
+  t.run
+  t.running_at.class.to_s
+end
+case_run("ts_sleeping_nil") do
+  t = Ts.new
+  t.run
+  t.sleeping_at
+end
+case_run("ts_bang_sets") do
+  t = Ts.new
+  t.run!
+  t.running_at.nil?
+end

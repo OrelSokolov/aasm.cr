@@ -60,6 +60,11 @@ module AASM
       !v.nil? && v != false
     end
 
+    # timestamps: true — overridden by the macro-generated per-state
+    # writer when the option is on; no-op otherwise
+    def __aasm_apply_timestamp(state : Symbol) : Nil
+    end
+
     # -- event firing (the gem's aasm_fire_event, 1:1 ordering) -------------
 
     def __aasm_fire_event(machine_name : Symbol, event_name : Symbol, persist : Bool,
@@ -129,6 +134,12 @@ module AASM
       else
         inst.current_state = new_state_name
         block.try(&.call)
+      end
+
+      # the gem fires the binding event right after the persist block,
+      # with a bang when the parent event was fired with one
+      if (binding_event = event.binding_event)
+        __aasm_event_call(machine_name, binding_event.to_s, persist, [] of CbArg)
       end
 
       if persist_successful

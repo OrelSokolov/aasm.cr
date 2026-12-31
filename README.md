@@ -2,7 +2,7 @@
 
 A 1:1 Crystal port of [aasm/aasm](https://github.com/aasm/aasm)
 **6.0.0** — state machines for plain Ruby objects, now for plain
-Crystal objects. Suite: 141 examples, 0 failures; the oracle replays
+Crystal objects. Suite: 151 examples, 0 failures; the oracle replays
 behavior recorded from the real gem (states, events, transitions,
 guards, the full callback chain, multiple machines, inheritance,
 namespaces, whiny modes), byte-for-byte.
@@ -114,6 +114,10 @@ GrandOrder.new.step!
 | Callback ordering (bang vs silent: success-group only for persisted events) | ✅ | Same, oracle `order_bang_log`/`order_silent_log` | ✅ |
 | Error callbacks: DSL-block swallow semantics (array truthiness), global fallback, re-raise | ✅ | Same, oracle `error_*` cases | ✅ |
 | `whiny_transitions` (default true in 6.0) — raise vs silent false | ✅ | Same | ✅ |
+| `event :x, binding_event: :y` — fires the bound event after the transition (bang when the parent was bang) | ✅ | Same | ✅ |
+| `no_direct_assignment: true` — guarded column writer (`NoDirectAssignmentError`) | ✅ | Same (writer generated only when the option is on) | ✅ |
+| `timestamps: true` — sets `"#{state}_at"` on transitions | ✅ | Same (the `state_at` properties are macro-generated; Ruby requires the user's attr_accessor and skips silently when absent) | ✅ |
+| `aasm with_klass: MyBase` — custom DSL class | ✅ | Compile-time error (the DSL methods are fixed class methods) | ❌ not supported |
 | `aasm.current_state`, `current_event`, `from_state`/`to_state`, `human_state`, `display:` | ✅ | Same | ✅ |
 | `aasm.states/events(permitted:, state:, reject:)`, `permitted_transitions`, `aasm.fire/fire!` (Symbol **and** String names) | ✅ | Same | ✅ |
 | Class level: `Job.aasm.states_for_select`, `initial_state`, `attribute_name`, `from_states_for_state`, `human_event_name` | `Job.aasm(...)` | `Job.aasm_base(...)` (name taken by the declaration macro) | ⚠️ renamed |
@@ -145,6 +149,11 @@ GrandOrder.new.step!
 - `Klass.aasm(name)` → `Klass.aasm_base(name)`; instance `obj.aasm`
   keeps the name. Calling `Klass.aasm(...)` raises a compile-time error
   pointing to `aasm_base`.
+- `with_klass` raises a compile-time error (see the table); the
+  remaining aasm options (create_scopes, whiny_persistence,
+  use_transactions, ...) are accepted into the config for
+  compatibility but have no effect with plain persistence, exactly the
+  fields the gem itself only uses in its ORM layers.
 - `raise "str"` in Crystal raises `Exception`, not `RuntimeError` —
   raise `RuntimeError.new(...)` explicitly when the distinction
   matters.
@@ -154,7 +163,7 @@ GrandOrder.new.step!
 
 ## Oracle
 
-`oracle/cases.rb` runs 141 cases against the vendored real gem
+`oracle/cases.rb` runs 151 cases against the vendored real gem
 (`oracle/src`, aasm 6.0.0 + concurrent-ruby):
 
 ```sh
@@ -167,5 +176,5 @@ and must reproduce `oracle/expected.yml` exactly.
 ## Development
 
 ```sh
-crystal spec    # 141 examples
+crystal spec    # 151 examples
 ```

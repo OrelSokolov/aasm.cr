@@ -40,6 +40,20 @@ module AASM
       machine.config.namespace = value
     end
 
+    # aasm timestamps: true — register the ` "#{state}_at" = now` setter
+    # as an after_all_transitions global callback (the gem's
+    # setup_timestamps); the per-state writer is macro-generated
+    def enable_timestamps(machine_name : Symbol) : Nil
+      machine.config.timestamps = true
+      machine.add_global_callback(:after_all_transitions, ->(rec : Entity, _args : Array(CbArg)) : CbResult {
+        inst = rec.aasm(machine_name)
+        to = inst.to_state
+        to = to.first if to.is_a?(Array(Symbol))
+        rec.__aasm_apply_timestamp(to) if to.is_a?(Symbol)
+        true
+      })
+    end
+
     # -- configuration defaults applied on first open (mirroring the
     # gem's Base#initialize configure calls) ------------------------------
 
@@ -99,6 +113,7 @@ module AASM
 
     private def register_event(name : Symbol, options) : Core::Event
       dsl = AASM::Dsl.current.not_nil!
+      binding_event = options[:binding_event]?.as?(Symbol)
       guards = extract_cbs(options, :guard) + extract_cbs(options, :guards) +
                extract_cbs(options, :if)
       unless_ = extract_cbs(options, :unless)
@@ -109,7 +124,7 @@ module AASM
           callbacks[key] = AASM.to_cb(v)
         end
       end
-      dsl.machine.add_event(name, guards, unless_, callbacks)
+      dsl.machine.add_event(name, guards, unless_, callbacks, binding_event)
     end
 
     def transitions(**defs) : Nil

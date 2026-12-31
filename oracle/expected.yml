@@ -139,3 +139,13 @@ empty_event_may	false
 empty_event_raises	raise:AASM::InvalidTransition
 empty_event_msg	Event 'noop' cannot transition from 'a'.
 on_transition_legacy	true
+binding_bang_state	:c
+binding_silent_state	:c
+binding_may_first	true
+binding_second_after_first	false
+noassign_raises	raise:AASM::NoDirectAssignmentError
+noassign_msg	direct assignment of AASM column has been disabled (see AASM configuration for this class)
+noassign_event_still_works	:b
+ts_running_set	Time
+ts_sleeping_nil	nil
+ts_bang_sets	false

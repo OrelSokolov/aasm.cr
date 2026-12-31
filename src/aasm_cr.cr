@@ -101,6 +101,13 @@ module AASM
       {% options = opts %}
     {% end %}
 
+    # with_klass cannot work in this architecture (the DSL class is
+    # fixed at compile time) — fail loudly instead of ignoring it
+    {% if options && options.keys.map(&.stringify).includes?("with_klass") %}
+      {{ raise "the aasm `with_klass` option is not supported by this port " \
+               "(the DSL methods are fixed class methods; see README deviations)" }}
+    {% end %}
+
     # namespace (mangles generated method/constant names)
     {% ns = nil %}
     {% if options && options.keys.map(&.stringify).includes?("namespace") %}
@@ -176,6 +183,22 @@ module AASM
       AASM::Base.fetch(self.name, machine)
     end
 
+    # no_direct_assignment: generate the guarded column writer (the gem's
+    # setup_no_direct_assignment). The port only defines the writer when
+    # the option is on — plain persistence has no column writer to guard
+    # otherwise.
+    {% column_name = nil %}
+    {% if options && options.keys.map(&.stringify).includes?("column") %}
+      {% column_name = options[:column].id %}
+    {% else %}
+      {% column_name = mname == "default" ? "aasm_state".id : mname %}
+    {% end %}
+    {% if options && options.keys.map(&.stringify).includes?("no_direct_assignment") && options[:no_direct_assignment] %}
+      def {{ column_name }}=(value)
+        raise AASM::NoDirectAssignmentError.new("direct assignment of AASM column has been disabled (see AASM configuration for this class)")
+      end
+    {% end %}
+
     # registration + DSL run at program start (class-body context)
     aasm_open_dsl({{ @type.stringify }}, :{{ mname }})
     {% if options %}
@@ -188,6 +211,23 @@ module AASM
       {% if options.keys.map(&.stringify).includes?("namespace") %}
         AASM::Dsl.current.not_nil!.set_namespace({{ options[:namespace] }})
       {% end %}
+    {% end %}
+    {% if options && options.keys.map(&.stringify).includes?("timestamps") && options[:timestamps] %}
+      # timestamps: declare the `state_at` properties (Ruby requires the
+      # user's attr_accessor and skips silently when absent — the port
+      # generates them) and the per-state writer, then register the
+      # after_all_transitions callback
+      {% for s in states %}
+        property {{ (s.stringify + "_at").id }} : Time? = nil
+      {% end %}
+      def __aasm_apply_timestamp(state : Symbol) : Nil
+        case state
+        {% for s in states %}
+        when :{{ s }} then @{{ (s.stringify + "_at").id }} = Time.local
+        {% end %}
+        end
+      end
+      AASM::Dsl.current.not_nil!.enable_timestamps(:{{ mname }})
     {% end %}
     {{ block.body }}
     AASM::Dsl.close

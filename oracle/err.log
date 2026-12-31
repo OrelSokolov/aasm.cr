@@ -1,2 +1,2 @@
-W, [2026-12-31T05:02:27.206600 #47621]  WARN -- : Overridden: overriding method 'sleeping?'!
+W, [2026-12-31T16:24:07.944564 #35748]  WARN -- : Overridden: overriding method 'sleeping?'!
 [DEPRECATION] :on_transition is deprecated, use :after instead

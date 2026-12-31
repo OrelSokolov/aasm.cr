@@ -43,8 +43,9 @@ module AASM
     end
 
     def add_event(name : Symbol, guards : Array(Cb), unless_ : Array(Cb),
-                  callbacks : Hash(Symbol, Cb)) : Core::Event
-      event = Core::Event.new(name, self, guards, unless_, callbacks)
+                  callbacks : Hash(Symbol, Cb),
+                  binding_event : Symbol? = nil) : Core::Event
+      event = Core::Event.new(name, self, guards, unless_, callbacks, binding_event)
       @events[name] = event
       event
     end

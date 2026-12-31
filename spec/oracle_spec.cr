@@ -574,6 +574,56 @@ class Legacy
   end
 end
 
+# --- binding_event ---------------------------------------------------------------
+
+class Bound
+  include AASM
+
+  aasm do
+    state :a, initial: true
+    state :b
+    state :c
+    event :first, binding_event: :second do
+      transitions from: :a, to: :b
+    end
+    event :second do
+      transitions from: :b, to: :c
+    end
+  end
+end
+
+# --- no_direct_assignment ---------------------------------------------------------
+
+class NoAssign
+  include AASM
+
+  aasm no_direct_assignment: true do
+    state :a, initial: true
+    state :b
+    event :go do
+      transitions from: :a, to: :b
+    end
+  end
+end
+
+# --- timestamps ----------------------------------------------------------------------
+
+class Ts
+  include AASM
+  # the port macro-generates the `state_at` properties when timestamps:
+  # true is on; declaring them mirrors the Ruby fixture's attr_accessor
+  property sleeping_at : Time? = nil
+  property running_at : Time? = nil
+
+  aasm timestamps: true do
+    state :sleeping, initial: true
+    state :running
+    event :run do
+      transitions from: :sleeping, to: :running
+    end
+  end
+end
+
 # --- basic state machine ------------------------------------------------------
 
 CASES["job_initial"] = -> { Job.new.aasm.current_state.inspect }
@@ -1072,3 +1122,57 @@ EXPECTED.each do |id, expected|
     escape(CASES[id].call).should eq expected
   end
 end
+
+# --- binding_event ------------------------------------------------------------------
+
+CASES["binding_bang_state"] = -> {
+  b = Bound.new
+  b.first!
+  b.aasm.current_state.inspect
+}
+CASES["binding_silent_state"] = -> {
+  b = Bound.new
+  b.first
+  b.aasm.current_state.inspect
+}
+CASES["binding_may_first"] = -> { Bound.new.may_first?.to_s }
+CASES["binding_second_after_first"] = -> {
+  b = Bound.new
+  b.first!
+  b.may_second?.to_s
+}
+
+# --- no_direct_assignment --------------------------------------------------------------
+
+CASES["noassign_raises"] = -> { raising { NoAssign.new.aasm_state = :b } }
+CASES["noassign_msg"] = -> {
+  begin
+    NoAssign.new.aasm_state = :b
+    "no_raise"
+  rescue e : AASM::NoDirectAssignmentError
+    e.message.to_s
+  end
+}
+CASES["noassign_event_still_works"] = -> {
+  n = NoAssign.new
+  n.go
+  n.aasm.current_state.inspect
+}
+
+# --- timestamps ------------------------------------------------------------------------
+
+CASES["ts_running_set"] = -> {
+  t = Ts.new
+  t.run
+  t.running_at.not_nil!.class.name
+}
+CASES["ts_sleeping_nil"] = -> {
+  t = Ts.new
+  t.run
+  t.sleeping_at.inspect
+}
+CASES["ts_bang_sets"] = -> {
+  t = Ts.new
+  t.run!
+  t.running_at.nil?.to_s
+}
