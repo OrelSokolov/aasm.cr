@@ -1,5 +1,5 @@
 name: aasm_cr
-version: 0.1.0
+version: 0.1.1
 crystal: ">= 1.21.0"
 description: |
   Порт aasm 6.0.0 (github.com/aasm/aasm) на Crystal — 1:1 API.

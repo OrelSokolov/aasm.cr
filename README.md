@@ -2,7 +2,7 @@
 
 A 1:1 Crystal port of [aasm/aasm](https://github.com/aasm/aasm)
 **6.0.0** — state machines for plain Ruby objects, now for plain
-Crystal objects. Suite: 151 examples, 0 failures; the oracle replays
+Crystal objects. Suite: 153 examples, 0 failures; the oracle replays
 behavior recorded from the real gem (states, events, transitions,
 guards, the full callback chain, multiple machines, inheritance,
 namespaces, whiny modes), byte-for-byte.
@@ -176,5 +176,5 @@ and must reproduce `oracle/expected.yml` exactly.
 ## Development
 
 ```sh
-crystal spec    # 151 examples
+crystal spec    # 153 examples
 ```
